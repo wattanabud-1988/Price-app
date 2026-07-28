@@ -8,7 +8,7 @@ app.use(cors());
 app.use(express.json());
 
 // ⚠️ ใส่ลิงก์ Google Sheets CSV ของคุณตรงนี้
-const SHEET_CSV_URL = "วางลิงก์_GOOGLE_SHEETS_CSV_ของคุณตรงนี้";
+const SHEET_CSV_URL = "https://docs.google.com/spreadsheets/d/e/2PACX-1vRaXl1AgU9490AQJ4PpkS-HhEmBcmHVhAVItjwi6-EO6z73RrmQXTWE-Bs-Nsgr3C-DxYvYcF-Y0zO5/pub?gid=0&single=true&output=csv";
 
 app.get('/api/products', async (req, res) => {
   try {
