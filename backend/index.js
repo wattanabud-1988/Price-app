@@ -1,34 +1,26 @@
 const express = require('express');
 const cors = require('cors');
 const Papa = require('papaparse');
+const path = require('path');
 
 const app = express();
 app.use(cors());
 app.use(express.json());
 
-// ⚠️ นำลิงก์ CSV ที่ก๊อปปี้จากขั้นตอนที่ 1 มาวางในเครื่องหมายคำพูดด้านล่างนี้ครับ
-const SHEET_CSV_URL = "https://docs.google.com/spreadsheets/d/e/2PACX-1vRaXl1AgU9490AQJ4PpkS-HhEmBcmHVhAVItjwi6-EO6z73RrmQXTWE-Bs-Nsgr3C-DxYvYcF-Y0zO5/pub?gid=0&single=true&output=csv";
+// ⚠️ ใส่ลิงก์ Google Sheets CSV ของคุณตรงนี้
+const SHEET_CSV_URL = "วางลิงก์_GOOGLE_SHEETS_CSV_ของคุณตรงนี้";
 
 app.get('/api/products', async (req, res) => {
   try {
-    // โหลดข้อมูลจาก Google Sheets
     const response = await fetch(SHEET_CSV_URL);
     const csvData = await response.text();
 
-   // แปลงไฟล์ CSV ให้กลายเป็นข้อมูล JSON
     Papa.parse(csvData, {
       header: true,
       skipEmptyLines: true,
-      transformHeader: (header) => header.trim(), // ตัดช่องว่าง (Spacebar) ที่หัวตารางออกให้อัตโนมัติ
+      transformHeader: (header) => header.trim(),
       complete: (result) => {
-        // --- เพิ่ม 2 บรรทัดนี้เพื่อแอบดูข้อมูลใน Terminal ---
-        console.log("หัวตารางที่อ่านได้:", Object.keys(result.data[0] || {}));
-        console.log("ข้อมูลบรรทัดแรก:", result.data[0]);
-        // ----------------------------------------
-
-        // กรองเอาเฉพาะแถวที่มีข้อมูลรหัส SKU จริงๆ 
         const validRows = result.data.filter(row => row.sku && row.sku.trim() !== "");
-
         const products = validRows.map((row, index) => ({
           id: index + 1,
           name: row.name || "-",
@@ -37,7 +29,6 @@ app.get('/api/products', async (req, res) => {
           costThb: parseFloat(row.costThb) || 0,
           sellingPriceVat: parseFloat(row.sellingPriceVat) || 0
         }));
-        
         res.json(products);
       }
     });
@@ -47,7 +38,15 @@ app.get('/api/products', async (req, res) => {
   }
 });
 
-const PORT = 5001;
+// เชื่อมต่อ Frontend เข้ากับ Backend
+const frontendDistPath = path.join(__dirname, '../frontend/dist');
+app.use(express.static(frontendDistPath));
+
+app.get('*', (req, res) => {
+  res.sendFile(path.join(frontendDistPath, 'index.html'));
+});
+
+const PORT = process.env.PORT || 5001;
 app.listen(PORT, () => {
-  console.log(`Backend Server รันอยู่ที่ http://localhost:${PORT}`);
+  console.log(`Server is running on port ${PORT}`);
 });
